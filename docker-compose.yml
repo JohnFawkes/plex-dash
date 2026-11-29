@@ -1,0 +1,16 @@
+services:
+  plex-dash:
+    build: .
+    container_name: plex-dash
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    ports:
+      # Change the left-hand number to use a different port on your machine.
+      - "3000:3000"
+    volumes:
+      # Settings saved from the admin page live here.
+      - plex-dash-data:/data
+
+volumes:
+  plex-dash-data:

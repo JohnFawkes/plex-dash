@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark light">
+  <title>Admin · Plex Dash</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <div class="page admin-page">
+
+    <!-- Admin disabled -->
+    <section id="view-disabled" class="login" hidden>
+      <div class="panel">
+        <h1 class="site-title">Admin is turned off</h1>
+        <p id="disabled-reason" class="panel-intro"></p>
+        <p class="hint">Set <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> in your <code>.env</code> file, then restart.</p>
+      </div>
+    </section>
+
+    <!-- Sign in -->
+    <section id="view-login" class="login" hidden>
+      <form id="login-form" class="panel" novalidate>
+        <h1 class="site-title">Admin sign in</h1>
+        <p class="panel-intro">Use the admin username and password from your <code>.env</code> file.</p>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" class="input" name="username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" class="input" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p id="login-message" class="message is-error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="button is-primary" type="submit">Sign in</button>
+          <a class="button" href="/">Back to dashboard</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" hidden>
+      <header class="admin-header">
+        <div>
+          <h1 class="site-title">Dashboard settings</h1>
+          <p class="site-subtitle">Everyone with the link sees the dashboard. Only you can change these settings.</p>
+        </div>
+        <div class="admin-links">
+          <a class="button" href="/" target="_blank" rel="noopener">View dashboard</a>
+          <button id="logout" class="button" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <form id="settings-form" novalidate>
+        <section class="panel" aria-labelledby="h-plex">
+          <h2 id="h-plex">Plex server</h2>
+          <p class="panel-intro">The server's address and token stay on this server; visitors never see them.</p>
+          <div class="field">
+            <label for="plexUrl">Server URL</label>
+            <input id="plexUrl" class="input" name="plexUrl" inputmode="url" placeholder="http://192.168.1.10:32400" autocomplete="off" spellcheck="false">
+            <p id="plexUrl-hint" class="hint">The address this server uses to reach Plex, usually your Plex server's local IP with port 32400.</p>
+          </div>
+          <div class="field">
+            <label for="plexToken">Plex token</label>
+            <input id="plexToken" class="input" name="plexToken" type="password" autocomplete="off" spellcheck="false">
+            <p id="plexToken-hint" class="hint">Not sure where to find it? See Plex's guide <a href="https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/" target="_blank" rel="noopener noreferrer">Finding an authentication token</a>.</p>
+          </div>
+          <div class="actions">
+            <button id="test-connection" class="button" type="button">Test connection</button>
+          </div>
+          <p id="test-message" class="message" role="status" hidden></p>
+        </section>
+
+        <section class="panel" aria-labelledby="h-show">
+          <h2 id="h-show">What to show</h2>
+          <p class="panel-intro">Choose how far back to look and which libraries visitors can see.</p>
+          <div class="field">
+            <label for="windowValue">Show items added in the last</label>
+            <div class="row">
+              <input id="windowValue" class="input" name="windowValue" type="number" min="1" max="8784" step="1" required>
+              <select id="windowUnit" class="select" name="windowUnit" aria-label="Time unit">
+                <option value="hours">hours</option>
+                <option value="days">days</option>
+                <option value="weeks">weeks</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" id="libraries-label">Libraries</span>
+            <label class="check">
+              <input id="allLibraries" type="checkbox">
+              <span class="check-label">Show every movie, TV and music library
+                <small>Libraries you add to Plex later will appear automatically. Untick to pick specific ones.</small></span>
+            </label>
+            <div id="library-list" class="library-list" role="group" aria-labelledby="libraries-label" hidden></div>
+            <p id="library-message" class="hint"></p>
+          </div>
+          <div class="field">
+            <label for="maxItemsPerLibrary">Maximum titles per library</label>
+            <input id="maxItemsPerLibrary" class="input" name="maxItemsPerLibrary" type="number" min="1" max="500" step="1">
+            <p class="hint">For TV, each show counts once, however many episodes were added.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-look">
+          <h2 id="h-look">Page</h2>
+          <div class="field">
+            <label for="siteTitle">Title</label>
+            <input id="siteTitle" class="input" name="siteTitle" maxlength="80" placeholder="Recently Added">
+          </div>
+          <div class="field">
+            <label for="welcomeMessage">Welcome message <span class="hint">(optional)</span></label>
+            <textarea id="welcomeMessage" class="textarea" name="welcomeMessage" maxlength="500" placeholder="Hi everyone! Here's what's new on the server."></textarea>
+          </div>
+          <label class="check">
+            <input id="showPlexLinks" type="checkbox" name="showPlexLinks">
+            <span class="check-label">Show an “Open in Plex” button
+              <small>Useful for people who have access to your Plex server.</small></span>
+          </label>
+          <div class="field">
+            <label for="cacheMinutes">Check Plex for new items every</label>
+            <div class="row">
+              <input id="cacheMinutes" class="input" name="cacheMinutes" type="number" min="1" max="1440" step="1">
+              <span class="hint">minutes</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-status">
+          <h2 id="h-status">Status</h2>
+          <dl id="status-list" class="status-list"></dl>
+          <div class="actions">
+            <button id="refresh-now" class="button" type="button">Refresh now</button>
+          </div>
+          <p id="refresh-message" class="message" role="status" hidden></p>
+        </section>
+
+        <p id="save-message" class="message is-error" role="alert" hidden></p>
+        <div class="save-bar">
+          <button class="button is-primary" type="submit">Save changes</button>
+          <span id="save-status" class="save-status" role="status"></span>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

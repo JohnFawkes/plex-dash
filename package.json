@@ -1,0 +1,20 @@
+{
+  "name": "plex-dash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A no-login dashboard that shows family and friends what was recently added to your Plex server.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js",
+    "mock-plex": "node test/run-mock-plex.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
