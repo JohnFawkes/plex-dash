@@ -22,8 +22,10 @@ git clone https://github.com/JohnFawkes/plex-dash.git
 cd plex-dash
 cp .env.example .env
 # edit .env and set ADMIN_PASSWORD (at least 8 characters)
-docker compose up -d --build
+docker compose up -d
 ```
+
+This uses the image that GitHub Actions publishes to `ghcr.io/johnfawkes/plex-dash`, for both `amd64` and `arm64` (Raspberry Pi 4/5 and most NAS boxes). If the image can't be pulled, Compose builds it from source instead. Run `docker compose up -d --build` to always build from source.
 
 Then:
 
@@ -31,11 +33,13 @@ Then:
 2. Enter your **Plex server URL** and **Plex token**, click **Test connection**, then **Save changes**.
 3. Share `http://<your-server>:3000/` with family and friends.
 
-Settings you save in the admin page are kept in the `plex-dash-data` Docker volume, so they survive updates. To update, run `git pull && docker compose up -d --build`.
+Settings you save in the admin page are kept in the `plex-dash-data` Docker volume, so they survive updates. To update, run `docker compose pull && docker compose up -d`.
+
+> **Private repository?** Then the published image is private too. Either run `docker login ghcr.io` with your GitHub username and a [personal access token](https://github.com/settings/tokens) that has the `read:packages` scope, or make the image public: on GitHub, open your profile → **Packages** → **plex-dash** → **Package settings** → **Change visibility**.
 
 ## Running without Docker
 
-You need Node.js 20.12 or newer.
+You need Node.js 22 or newer.
 
 ```bash
 npm ci --omit=dev
@@ -99,6 +103,23 @@ A few things to know:
 - Search engines are asked not to index the site (`robots.txt` and `X-Robots-Tag`).
 - The admin page uses an HttpOnly, SameSite=Strict cookie, and failed logins are rate-limited (10 attempts per 15 minutes per IP).
 
+## Docker image and automatic updates
+
+The workflow in `.github/workflows/docker.yml`:
+
+- **On every pull request:** runs the tests on Node 22 and 24, builds the image, and smoke-tests it. Nothing is published.
+- **On every push to `main`:** does the same, then publishes `ghcr.io/johnfawkes/plex-dash:latest`, plus `:main` and `:sha-<commit>`.
+- **On a version tag** like `v1.2.0`: publishes `:1.2.0`, `:1.2` and `:1`.
+- You can also run it by hand from the **Actions** tab (**Docker → Run workflow**).
+
+Dependabot (`.github/dependabot.yml`) checks weekly and opens pull requests for:
+
+- **npm packages.** Minor and patch updates are grouped into one PR.
+- **The Node.js base image in the `Dockerfile`.** It's pinned by digest, so you get a PR whenever upstream ships security fixes. Major Node versions are skipped so you stay on an LTS release; bump `node:24-alpine` to the next even-numbered version by hand when you're ready.
+- **The GitHub Actions used by the workflow.**
+
+Each Dependabot PR runs the tests and the image build, so a green check means it's safe to merge. Merging to `main` publishes a new image.
+
 ## Development
 
 ```bash
@@ -131,6 +152,7 @@ server/
   config.js   .env parsing, settings validation and storage
 public/       dashboard (index.html, app.js) and admin page (admin.html, admin.js)
 test/         tests and the fake Plex server
+.github/      Docker build workflow and Dependabot config
 ```
 
 No build step: the front end is plain HTML, CSS and JavaScript, and the server's only dependency is Express.

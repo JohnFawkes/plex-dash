@@ -12,7 +12,7 @@
     "mock-plex": "node test/run-mock-plex.js"
   },
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22"
   },
   "dependencies": {
     "express": "^5.2.1"

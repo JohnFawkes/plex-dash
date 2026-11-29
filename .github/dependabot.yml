@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # npm packages in package.json / package-lock.json
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: deps
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  # The Node.js base image in the Dockerfile. It is pinned by digest, so Dependabot opens a PR
+  # whenever the image is rebuilt upstream (for example with Alpine or Node security fixes).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: docker
+    ignore:
+      # Stay on the current Node.js LTS line. Odd-numbered majors are not LTS, so move to the
+      # next LTS (e.g. 24 -> 26) by hand when you're ready.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  # Actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ['*']
