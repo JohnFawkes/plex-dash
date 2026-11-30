@@ -25,7 +25,7 @@ cp .env.example .env
 docker compose up -d
 ```
 
-This uses the image that GitHub Actions publishes to `ghcr.io/johnfawkes/plex-dash`, for both `amd64` and `arm64` (Raspberry Pi 4/5 and most NAS boxes). If the image can't be pulled, Compose builds it from source instead. Run `docker compose up -d --build` to always build from source.
+This uses the image that GitHub Actions publishes to `ghcr.io/johnfawkes/plex-dash`, for both `amd64` and `arm64` (Raspberry Pi 4/5 and most NAS boxes). To use a port other than 3000, set `PORT` in `.env`.
 
 Then:
 
@@ -35,7 +35,7 @@ Then:
 
 Settings you save in the admin page are kept in the `plex-dash-data` Docker volume, so they survive updates. To update, run `docker compose pull && docker compose up -d`.
 
-> **Private repository?** Then the published image is private too. Either run `docker login ghcr.io` with your GitHub username and a [personal access token](https://github.com/settings/tokens) that has the `read:packages` scope, or make the image public: on GitHub, open your profile → **Packages** → **plex-dash** → **Package settings** → **Change visibility**.
+To build the image yourself instead, run `docker build -t plex-dash .` and change `image:` in `compose.yaml` to `plex-dash`.
 
 ## Running without Docker
 
@@ -69,7 +69,7 @@ You can also put `PLEX_URL` and `PLEX_TOKEN` in `.env` instead of using the admi
 | `ADMIN_PASSWORD` | *(none)* | Admin password, at least 8 characters. The admin page is disabled until this is set. Changing it signs out existing admin sessions. |
 | `PLEX_URL` | *(none)* | Optional. Plex server URL; if set, it can't be changed in the admin page. |
 | `PLEX_TOKEN` | *(none)* | Optional. Plex token; if set, it can't be changed in the admin page. |
-| `PORT` | `3000` | Port to listen on. With Docker Compose, change the left side of `ports:` instead. |
+| `PORT` | `3000` | Port the dashboard is served on. Docker Compose publishes the same port. |
 | `TRUST_PROXY` | `false` | Set to `true` (or the proxy's IP or subnet) when running behind a reverse proxy. |
 | `PLEX_VERIFY_TLS` | `true` | Set to `false` to accept a self-signed certificate on an `https://` Plex URL. |
 | `DATA_DIR` | `./data` (`/data` in Docker) | Where settings and the session key are stored. |
