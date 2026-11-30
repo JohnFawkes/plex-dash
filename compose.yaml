@@ -1,0 +1,16 @@
+services:
+  plex-dash:
+    image: ghcr.io/johnfawkes/plex-dash:latest
+    container_name: plex-dash
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    ports:
+      # Set PORT in .env to use a different port (default 3000).
+      - "${PORT:-3000}:${PORT:-3000}"
+    volumes:
+      # Settings saved from the admin page live here.
+      - plex-dash-data:/data
+
+volumes:
+  plex-dash-data:
