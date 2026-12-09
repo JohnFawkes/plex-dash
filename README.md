@@ -112,13 +112,15 @@ The workflow in `.github/workflows/docker.yml`:
 - **On a version tag** like `v1.2.0`: publishes `:1.2.0`, `:1.2` and `:1`.
 - You can also run it by hand from the **Actions** tab (**Docker → Run workflow**).
 
-Dependabot (`.github/dependabot.yml`) checks weekly and opens pull requests for:
+[Renovate](https://docs.renovatebot.com/) (`renovate.json`) keeps dependencies up to date:
 
-- **npm packages.** Minor and patch updates are grouped into one PR.
-- **The Node.js base image in the `Dockerfile`.** It's pinned by digest, so you get a PR whenever upstream ships security fixes. Major Node versions are skipped so you stay on an LTS release; bump `node:24-alpine` to the next even-numbered version by hand when you're ready.
-- **The GitHub Actions used by the workflow.**
+- **npm packages, the Node.js base image and the GitHub Actions** all get update PRs. The base image is pinned by digest, so upstream security rebuilds come through too. Renovate also refreshes `package-lock.json` every Monday ("lock file maintenance").
+- **Minor and patch updates, digest updates and lock file maintenance merge automatically**, but only after every CI check on the PR passes: the tests on Node 22 and 24, the image build and the smoke test. Merging to `main` then publishes a new image. Expect a merge within a few hours of the PR opening, because Renovate merges on its next run.
+- **Major updates are never merged automatically.** They open a PR for you to review. For the Node.js base image, a new major is only offered once it's an LTS release.
+- **New npm releases wait 3 days** before Renovate updates to them, in case a broken or malicious version gets pulled.
+- Renovate keeps a **Dependency Dashboard** issue listing pending updates. Tick a box there to request an update immediately.
 
-Each Dependabot PR runs the tests and the image build, so a green check means it's safe to merge. Merging to `main` publishes a new image.
+Renovate runs as a GitHub App. Install it from [github.com/apps/renovate](https://github.com/apps/renovate) and give it access to this repository. It picks up `renovate.json` automatically.
 
 ## Development
 
@@ -152,7 +154,8 @@ server/
   config.js   .env parsing, settings validation and storage
 public/       dashboard (index.html, app.js) and admin page (admin.html, admin.js)
 test/         tests and the fake Plex server
-.github/      Docker build workflow and Dependabot config
+.github/      Docker build workflow
+renovate.json dependency update rules (Renovate)
 ```
 
 No build step: the front end is plain HTML, CSS and JavaScript, and the server's only dependency is Express.
