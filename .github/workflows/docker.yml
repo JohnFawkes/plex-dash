@@ -47,7 +47,7 @@ jobs:
       contents: read
       packages: write
     env:
-      # Pull requests (including Dependabot's) only build and smoke-test the image.
+      # Pull requests (including Renovate's) only build and smoke-test the image.
       PUBLISH: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
     steps:
       - uses: actions/checkout@v7
